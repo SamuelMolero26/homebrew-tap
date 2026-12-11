@@ -2,8 +2,8 @@
 class Rofi < Formula
   desc "Native macOS port of the rofi launcher and dmenu replacement"
   homepage "https://github.com/SamuelMolero26/macOs-rofi"
-  url "https://github.com/SamuelMolero26/macOs-rofi/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "75ddca9dad419763df67c752f1404b0552150f801b0f278df32db2f86f957a8b"
+  url "https://github.com/SamuelMolero26/macOs-rofi/archive/refs/tags/v0.1.1.tar.gz"
+  sha256 "2dd9f1a02f877dc79230c3fb716add73c985b1b79471c12b95315e583f71ba7f"
   license "MIT"
 
   depends_on xcode: ["16.0", :build]
@@ -13,6 +13,14 @@ class Rofi < Formula
     inreplace "Sources/rofi/Version.swift", '"development"', "\"#{version}\""
     system "swift", "build", "--disable-sandbox", "--configuration", "release"
     bin.install ".build/release/rofi"
+  end
+
+  # ADR 0003: `brew services start rofi` keeps -show warm.
+  service do
+    run [opt_bin/"rofi", "-resident"]
+    keep_alive true
+    log_path var/"log/rofi-resident.log"
+    error_log_path var/"log/rofi-resident.log"
   end
 
   test do
